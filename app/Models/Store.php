@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Store extends Model
 {
+    protected $fillable = ['name', 'area', 'size'];
+
     public function arrivals()
     {
         return $this->hasMany(Arrival::class);

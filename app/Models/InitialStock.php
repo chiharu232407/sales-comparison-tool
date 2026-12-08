@@ -6,5 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class InitialStock extends Model
 {
-    //
+    public function store()
+    {
+        return $this->belongsTo(Store::class);
+    }
+
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
 }

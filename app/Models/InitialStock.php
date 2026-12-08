@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class InitialStock extends Model
 {
+    protected $fillable = ['store_id', 'product_id', 'quantity'];
+
     public function store()
     {
         return $this->belongsTo(Store::class);

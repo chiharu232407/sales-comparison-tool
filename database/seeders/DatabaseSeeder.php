@@ -20,7 +20,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             StoreSeeder::class,
             ProductSeeder::class,
-            UserSeeder::class
+            UserSeeder::class, 
+            InitialStockSeeder::class,
         ]);
     }
 }

@@ -26,4 +26,6 @@ class StoreSeeder extends Seeder
         Store::create(['name' => '室蘭店', 'area' => '北海道', 'size' => '小型']);
         Store::create(['name' => '網走店', 'area' => '北海道', 'size' => '小型']);
     }
+
+    
 }

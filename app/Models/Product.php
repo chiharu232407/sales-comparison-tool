@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
+
+    protected $fillable = ['product_code','name','unit_price'];
+
     public function arrivals()
     {
         return $this->hasMany(Arrival::class);

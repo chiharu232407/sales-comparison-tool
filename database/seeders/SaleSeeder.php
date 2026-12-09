@@ -30,6 +30,35 @@ class SaleSeeder extends Seeder
                 {
                     $range = $ranges[$store->size];
 
+                    if($product->product_code == '5100201')
+                    {
+                        $range = [0,1];
+
+                        if($store->name == '小樽店' && $date->gte($start->copy()->addWeeks(3)))
+                        {
+                            $range = [5,10];
+                        }
+                    }
+
+                    if($product->product_code == '3300302')
+                    {
+                        if($store->name == '小樽店')
+                        {
+                            $range = [5,10];
+                        }
+
+                    }
+
+                    if($product->product_code == '5100302')
+                    {
+
+                        if($store->name == '小樽店')
+                        {
+                            $range = [0,1];
+                        }
+
+                    }
+
                     Sale::create([
                                     'store_id' => $store->id,
                                     'product_id' => $product->id,

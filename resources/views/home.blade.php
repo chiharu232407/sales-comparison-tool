@@ -14,7 +14,9 @@
                         </div>
                     @endif
 
-                    {{ __('You are logged in!') }}
+                    <a href="{{route('products.search')}}">商品検索</a>
+                    <a href="{{route('sales.confirm')}}">売上確認</a>
+                    <a href="{{route('insert')}}">各種登録</a>
                 </div>
             </div>
         </div>

@@ -19,6 +19,7 @@ Route::group(['middleware' => 'auth'], function()
     Route::group(['prefix' => 'products' , 'as' => 'products.'], function()
     {
         Route::get('/search', [ProductController::class, 'search'])->name('search');
+        
     });
 
     // SALE

@@ -14,8 +14,15 @@ class ProductController extends Controller
         $this->product = $product;
     }
 
-    public function search()
+    public function search(Request $request)
     {
-        return view('products.search');
+        $input = null;
+
+        if($request->product_code)
+        {
+           $input = $this->product->where('product_code', $request->product_code)->first();
+        }
+
+        return view('products.search')->with('request', $request)->with('input', $input);
     }
 }

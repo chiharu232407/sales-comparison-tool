@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Arrival;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -23,6 +24,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class, 
             InitialStockSeeder::class,
             SaleSeeder::class,
+            ArrivalSeeder::class,
         ]);
     }
 }

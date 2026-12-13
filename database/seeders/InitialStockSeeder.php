@@ -19,15 +19,18 @@ class InitialStockSeeder extends Seeder
     {
         $all_stores = Store::all();
         $all_products = Product::all();
+        $ranges = ['大型' => [60,70], '中型' => [35,40], '小型' => [18,22]];
 
         foreach($all_stores as $store)
         {
             foreach($all_products as $product)
             {
+                $range = $ranges[$store->size];
+
                 InitialStock::create([
                     'store_id' => $store->id, 
                     'product_id' => $product->id,
-                    'quantity' => rand(10,30),
+                    'quantity' => rand($range[0],$range[1]),
                 ]);
             }
         }

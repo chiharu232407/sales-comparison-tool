@@ -36,6 +36,14 @@ class SaleSeeder extends Seeder
 
                         if($store->name == '小樽店' && $date->gte($start->copy()->addWeeks(3)))
                         {
+                            $range = [1,5];
+                        }
+                        if($store->name == '小樽店' && $date->gte($start->copy()->addWeeks(4)))
+                        {
+                            $range = [3,7];
+                        }
+                        if($store->name == '小樽店' && $date->gte($start->copy()->addWeeks(5)))
+                        {
                             $range = [5,10];
                         }
                     }

@@ -20,6 +20,7 @@
                                 <p>商品名: {{ $input->name }}</p>
                                 <p>金額: {{ $input->unit_price }}</p>
                                 <p>在庫数: {{$product_stock}}</p>
+                                <p>直近4週の平均週販: {{$sales_ave}} (@foreach ($sales_per_week as $quantity) {{$quantity}}@endforeach)</p>
                             </div>
                         </div>
                 @elseif($request->product_code)

@@ -19,6 +19,7 @@
                                 <p>商品CD: {{ $input->product_code }}</p>
                                 <p>商品名: {{ $input->name }}</p>
                                 <p>金額: {{ $input->unit_price }}</p>
+                                <p>在庫数: {{$product_stock}}</p>
                             </div>
                         </div>
                 @elseif($request->product_code)

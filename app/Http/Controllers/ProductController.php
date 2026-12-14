@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\Store;
 use Illuminate\Support\Facades\Auth;
 
 class ProductController extends Controller
@@ -22,6 +23,7 @@ class ProductController extends Controller
         $product_stock = null;
         $sales_ave = null;
         $sales_per_week = null;
+        $selected_sales_per_week = null;
 
         if($request->product_code)
         {
@@ -54,14 +56,24 @@ class ProductController extends Controller
                 $sales_per_week[] = Sale::where('store_id', $store_id)->where('product_id', $input->id)->whereBetween('sale_date', [$date->copy()->toDateString(), $date->copy()->addDays(6)->toDateString()])->sum('quantity'); 
             }
             
+            // 直近４週の他店の個別の週販（推移）を出す。
+            // $selected_sales_ave = Sale::where('id', '!=', $store_id)->where('product_id', $input->id)->whereBetween('sale_date', [$start, $end])->sum('quantity') / 4;
+            $all_stores = Store::where('id', '!=', $store_id)->get();//自店以外の全店を取る
+            $selected_sales_per_week = [];
 
+            foreach($all_stores as $store)
+            {   
+                $one_store = [];
 
+                for($date = $start->copy();$date->lte($end);$date->addWeek())
+                {
+                    $one_store[] = Sale::where('store_id', $store->id)->where('product_id', $input->id)->whereBetween('sale_date', [$date->copy()->toDateString(), $date->copy()->addDays(6)->toDateString()])->sum('quantity');
+                }
+                $selected_sales_per_week [$store->name] = $one_store;
+            }
            }            
         }
-
-        
-
-        return view('products.search')->with('request', $request)->with('input', $input)->with('product_stock', $product_stock)->with('sales_ave', $sales_ave)->with('sales_per_week', $sales_per_week);
+        return view('products.search')->with('request', $request)->with('input', $input)->with('product_stock', $product_stock)->with('sales_ave', $sales_ave)->with('sales_per_week', $sales_per_week)->with('selected_sales_per_week', $selected_sales_per_week);
     }
 
 

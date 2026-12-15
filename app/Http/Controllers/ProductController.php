@@ -26,6 +26,7 @@ class ProductController extends Controller
         $selected_sales_per_week = null;
         $selected_store_ave = null;
         $same_size_ave = null;
+        $week_labels = null;
 
         if($request->product_code)
         {
@@ -52,10 +53,12 @@ class ProductController extends Controller
 
             // 直近４週の個別の週販（推移）を出す
             $sales_per_week = [];
+            $week_labels = [];
 
             for($date = $start->copy();$date->lte($end);$date->addWeek())
             {
                 $sales_per_week[] = Sale::where('store_id', $store_id)->where('product_id', $input->id)->whereBetween('sale_date', [$date->copy()->toDateString(), $date->copy()->addDays(6)->toDateString()])->sum('quantity'); 
+                $week_labels[] = $date->format('m/d');
             }
             
             // 直近４週の他店の個別の週販（推移）を出す。
@@ -96,7 +99,7 @@ class ProductController extends Controller
                
            }            
         }
-        return view('products.search')->with('request', $request)->with('input', $input)->with('product_stock', $product_stock)->with('sales_ave', $sales_ave)->with('sales_per_week', $sales_per_week)->with('selected_sales_per_week', $selected_sales_per_week)->with('selected_store_ave', $selected_store_ave)->with('same_size_ave', $same_size_ave);
+        return view('products.search')->with('request', $request)->with('input', $input)->with('product_stock', $product_stock)->with('sales_ave', $sales_ave)->with('sales_per_week', $sales_per_week)->with('selected_sales_per_week', $selected_sales_per_week)->with('selected_store_ave', $selected_store_ave)->with('same_size_ave', $same_size_ave)->with('week_labels', $week_labels);
     }
 
 

@@ -20,15 +20,17 @@
                                 <p>商品名: {{ $input->name }}</p>
                                 <p>金額: {{ $input->unit_price }}</p>
                                 <p>在庫数: {{$product_stock}}</p>
-                                <p>直近4週の平均週販: {{$sales_ave}} (@foreach ($sales_per_week as $quantity) {{$quantity}}@endforeach)</p>
-                                    @foreach($selected_sales_per_week as $store_name =>$one_store )
-                                    <p>
-                                        {{$store_name}}
-                                        @foreach( $one_store as $quantity)
-                                            {{$quantity}}
-                                        @endforeach
-                                    </p>
-                                    @endforeach
+                                <p>直近4週の自店の平均週販: {{$sales_ave}} (@foreach ($sales_per_week as $quantity) {{$quantity}}@endforeach)</p>
+
+                                @foreach($selected_sales_per_week as $store_name =>$one_store )
+                                <p>
+                                    直近4週の{{$store_name}}の平均週販:
+                                    {{$selected_store_ave[$store_name]}}          
+                                (@foreach( $one_store as $quantity)
+                                        {{$quantity}}
+                                    @endforeach)
+                                </p>
+                                @endforeach
                                 
                             </div>
                         </div>

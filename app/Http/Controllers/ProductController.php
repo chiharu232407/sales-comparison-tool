@@ -24,6 +24,7 @@ class ProductController extends Controller
         $sales_ave = null;
         $sales_per_week = null;
         $selected_sales_per_week = null;
+        $selected_store_ave = null;
 
         if($request->product_code)
         {
@@ -57,9 +58,10 @@ class ProductController extends Controller
             }
             
             // 直近４週の他店の個別の週販（推移）を出す。
-            // $selected_sales_ave = Sale::where('id', '!=', $store_id)->where('product_id', $input->id)->whereBetween('sale_date', [$start, $end])->sum('quantity') / 4;
+            
             $all_stores = Store::where('id', '!=', $store_id)->get();//自店以外の全店を取る
             $selected_sales_per_week = [];
+            $selected_store_ave = [];
 
             foreach($all_stores as $store)
             {   
@@ -67,13 +69,17 @@ class ProductController extends Controller
 
                 for($date = $start->copy();$date->lte($end);$date->addWeek())
                 {
-                    $one_store[] = Sale::where('store_id', $store->id)->where('product_id', $input->id)->whereBetween('sale_date', [$date->copy()->toDateString(), $date->copy()->addDays(6)->toDateString()])->sum('quantity');
-                }
+                    $one_store[] = Sale::where('store_id', $store->id)->where('product_id', $input->id)->whereBetween('sale_date', [$date->copy()->toDateString(), $date->copy()->addDays(6)->toDateString()])->sum('quantity');  
+                }      
+
                 $selected_sales_per_week [$store->name] = $one_store;
+
+                // 自店での出し方L49と同じやり方
+                $selected_store_ave[$store->name] = Sale::where('store_id', $store->id)->where('product_id', $input->id)->whereBetween('sale_date', [$start, $end])->sum('quantity')/4;
             }
            }            
         }
-        return view('products.search')->with('request', $request)->with('input', $input)->with('product_stock', $product_stock)->with('sales_ave', $sales_ave)->with('sales_per_week', $sales_per_week)->with('selected_sales_per_week', $selected_sales_per_week);
+        return view('products.search')->with('request', $request)->with('input', $input)->with('product_stock', $product_stock)->with('sales_ave', $sales_ave)->with('sales_per_week', $sales_per_week)->with('selected_sales_per_week', $selected_sales_per_week)->with('selected_store_ave', $selected_store_ave);
     }
 
 

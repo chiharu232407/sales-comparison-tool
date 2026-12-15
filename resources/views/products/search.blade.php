@@ -31,6 +31,7 @@
                                     @endforeach)
                                 </p>
                                 @endforeach
+                                <p>同規模店の平均週販: {{$same_size_ave}}</p>
                                 
                             </div>
                         </div>

@@ -25,6 +25,7 @@ class ProductController extends Controller
         $sales_per_week = null;
         $selected_sales_per_week = null;
         $selected_store_ave = null;
+        $same_size_ave = null;
 
         if($request->product_code)
         {
@@ -62,6 +63,10 @@ class ProductController extends Controller
             $all_stores = Store::where('id', '!=', $store_id)->get();//自店以外の全店を取る
             $selected_sales_per_week = [];
             $selected_store_ave = [];
+            $same_size_sum = 0;//同規模の合計
+            $same_size_store = 0;//同規模店の店数
+            $store_size = Auth::user()->store->size;//同規模店であることを示す
+            $store_area = Auth::user()->store->area;
 
             foreach($all_stores as $store)
             {   
@@ -76,10 +81,22 @@ class ProductController extends Controller
 
                 // 自店での出し方L49と同じやり方
                 $selected_store_ave[$store->name] = Sale::where('store_id', $store->id)->where('product_id', $input->id)->whereBetween('sale_date', [$start, $end])->sum('quantity')/4;
+
+                if($store->size == $store_size &&  $store->area == $store_area)
+                {
+                    $same_size_sum += $selected_store_ave[$store->name];
+                    $same_size_store++;
+                }
+
             }
+            if($same_size_store > 0)
+            {
+                $same_size_ave = $same_size_sum / $same_size_store;
+            }
+               
            }            
         }
-        return view('products.search')->with('request', $request)->with('input', $input)->with('product_stock', $product_stock)->with('sales_ave', $sales_ave)->with('sales_per_week', $sales_per_week)->with('selected_sales_per_week', $selected_sales_per_week)->with('selected_store_ave', $selected_store_ave);
+        return view('products.search')->with('request', $request)->with('input', $input)->with('product_stock', $product_stock)->with('sales_ave', $sales_ave)->with('sales_per_week', $sales_per_week)->with('selected_sales_per_week', $selected_sales_per_week)->with('selected_store_ave', $selected_store_ave)->with('same_size_ave', $same_size_ave);
     }
 
 

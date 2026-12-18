@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
+use App\Models\Store;
 use Illuminate\Http\Request;
 use App\Models\Sale;
+use Illuminate\Support\Facades\Auth;
 
 class SaleController extends Controller
 {
@@ -16,6 +19,64 @@ class SaleController extends Controller
 
     public function confirm()
     {
+        $store_id = Auth::user()->store_id; 
+        $start = now()->startOfWeek()->subWeek(4);
+        $end = now()->startOfWeek()->subDay();
+        $store_size = Auth::user()->store->size;
+        $store_area = Auth::user()->store->area;
+        $week_labels = [];        
+        
+        $all_products = Product::all();
+        $all_stores = Store::where('id', '!=', $store_id)->get();
+
+        for($date = $start->copy();$date->lte($end);$date->addWeek())
+        {
+            $week_labels[] = $date->format('m/d');
+        }
+
+        foreach($all_products as $product)
+        {
+            $sales_ave = Sale::where('store_id', $store_id)->where('product_id', $product->id)->whereBetween('sale_date', [$start, $end])->sum('quantity') / 4;
+
+            $sales_per_week = [];
+            $selected_store_ave = [];
+            $same_size_sum = 0;//同規模の合計
+            $same_size_store = 0;//同規模店の店数
+            $same_size_ave = null;
+
+
+            for($date = $start->copy();$date->lte($end);$date->addWeek())
+            {
+                $sales_per_week[] = Sale::where('store_id', $store_id)->where('product_id', $product->id)->whereBetween('sale_date', [$date->copy()->toDateString(), $date->copy()->addDays(6)->toDateString()])->sum('quantity'); 
+                
+                // $selected_store_ave [] =Sale::where('store_id', $store_id)->where('product_id', $product->id)->whereBetween('sale_date', [$start, $end])->sum('quantity')/4;
+            }
+
+            foreach($all_stores as $store)
+            {
+                $selected_store_ave[$store->name] = Sale::where('store_id', $store->id)->where('product_id', $product->id)->whereBetween('sale_date', [$start, $end])->sum('quantity')/4;
+
+                if($store->size == $store_size && $store->area ==$store_area)
+                {
+                    $same_size_sum += $selected_store_ave[$store->name];
+                    $same_size_store ++;
+                }
+            }
+            if($same_size_store > 0)
+                {
+                    $same_size_ave = $same_size_sum / $same_size_store;
+                }
+
+            $row = [
+                    'product' => $product,
+                    'my_ave' => $sales_ave,
+                    'weeks' => $sales_per_week,
+                    'other_ave' => $same_size_ave
+                    ];
+            
+            $rows[] = $row;
+        }
+
         return view('sales.confirm');
     }
 }

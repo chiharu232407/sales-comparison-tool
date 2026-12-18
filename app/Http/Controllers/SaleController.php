@@ -77,6 +77,6 @@ class SaleController extends Controller
             $rows[] = $row;
         }
 
-        return view('sales.confirm');
+        return view('sales.confirm')->with('rows', $rows)->with('week_labels', $week_labels);
     }
 }

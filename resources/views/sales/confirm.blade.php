@@ -7,7 +7,16 @@
 
     <ul class="nav nav-tabs mb-3">
         <li class="nav-item">
-            <a href="{{route('sales.confirm', ['tab' => 'same_size'])}}" class="nav-link @if($tab != 'area') active @endif">同規模店比較</a>
+            <a href="{{route('sales.confirm', ['tab' => 'yesterday'])}}" class="nav-link @if($tab == 'yesterday') active @endif">昨日</a>
+        </li>
+        <li class="nav-item">
+            <a href="{{route('sales.confirm', ['tab' => 'week'])}}" class="nav-link @if($tab == 'week') active @endif">先週</a>
+        </li>
+        <li class="nav-item">
+            <a href="{{route('sales.confirm', ['tab' => 'month'])}}" class="nav-link @if($tab == 'month') active @endif">今月</a>
+        </li>
+        <li class="nav-item">
+            <a href="{{route('sales.confirm', ['tab' => 'same_size'])}}" class="nav-link @if($tab == 'same_size' || $tab == null) active @endif">同規模店比較</a>
         </li>
         <li class="nav-item">
             <a href="{{route('sales.confirm', ['tab' => 'area'])}}" class="nav-link @if($tab == 'area') active @endif">エリア比較</a>
@@ -15,7 +24,32 @@
     </ul>
 
     <table class="table">
-        <thead>
+        @if ($tab == 'yesterday' || $tab == 'week' || $tab == 'month')
+            <thead>
+            <tr>
+                <th>商品CD</th>
+                <th>商品名</th>
+                <th>単価</th>
+                <th>販売数量</th>
+                <th>売上金額</th>
+                <th>在庫数</th>
+            </tr>
+        </thead>
+        <tbody> 
+            @foreach ($rows as $row)
+            <tr>
+                <td>{{$row['product']->product_code}}</td>
+                <td>{{$row['product']->name}}</td>
+                <td>{{$row['product']->unit_price}}</td>
+                <td>{{$row['sales_quantities']}}</td>
+                <td>{{number_format($row['sales'])}}</td>
+                <td>{{$row['stocks']}}</td>
+            </tr>
+            @endforeach    
+        </tbody>
+        
+        @else
+            <thead>
             <tr>
                 <th>差の点数</th>
                 <th>要注意</th>
@@ -36,10 +70,7 @@
                 <th>金額</th>
                 <th>在庫数</th>
             </tr>
-        </thead>
-
-            
-       
+        </thead>   
         <tbody> 
             @foreach ($rows as $row)
             <tr>
@@ -60,8 +91,8 @@
                 <td>{{number_format($row['amount'])}}</td>
                 <td>{{$row['stocks']}}</td>
             </tr>
-            @endforeach    
-            
+            @endforeach 
         </tbody>
+        @endif
     </table>
 @endsection

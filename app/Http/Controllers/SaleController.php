@@ -22,6 +22,24 @@ class SaleController extends Controller
         $store_id = Auth::user()->store_id; 
         $start = now()->startOfWeek()->subWeek(4);
         $end = now()->startOfWeek()->subDay();
+
+        // 昨日、先週、今月の比較画面のための期間を定義している。
+        if($request->tab == 'yesterday')
+        {
+            $from = now()->subDay();
+            $to = now()->subDay();
+        }
+        elseif($request->tab == 'week')
+        {
+            $from = now()->startOfWeek()->subWeeks(1);
+            $to = now()->startOfWeek()->subDay();
+        }
+        elseif($request->tab == 'month')
+        {
+            $from = now()->startOfMonth();
+            $to = now()->subDay();
+        }
+
         $store_size = Auth::user()->store->size;
         $store_area = Auth::user()->store->area;
         $week_labels = [];       
@@ -37,110 +55,140 @@ class SaleController extends Controller
             $week_labels[] = $date->format('m/d');
         }
 
-        foreach($all_products as $product)
+        // 比較の5つのタブのうち昨日、先週、今月の分は前半のifで後半のelse以下で同規模比較とエリア比較をする
+        if($request->tab == 'yesterday' || $request->tab == 'week'|| $request->tab == 'month')
         {
-            $sales_ave = Sale::where('store_id', $store_id)->where('product_id', $product->id)->whereBetween('sale_date', [$start, $end])->sum('quantity') / 4;
-
-            $sales_per_week = [];
-            $selected_store_ave = [];
-            $same_size_sum = 0;//同規模の合計
-            $same_size_store = 0;//同規模店の店数
-            $same_size_ave = null;
-
-
-            $same_area_store = 0;//同エリアの店の数
-            $same_area_sum = 0;//同エリアの合計
-            $same_area_ave = null;
-            
-
-
-            for($date = $start->copy();$date->lte($end);$date->addWeek())
+            foreach($all_products as $product)
             {
-                $sales_per_week[] = Sale::where('store_id', $store_id)->where('product_id', $product->id)->whereBetween('sale_date', [$date->copy()->toDateString(), $date->copy()->addDays(6)->toDateString()])->sum('quantity'); 
-                
-                // $selected_store_ave [] =Sale::where('store_id', $store_id)->where('product_id', $product->id)->whereBetween('sale_date', [$start, $end])->sum('quantity')/4;
-            }
+                $sale_quantities = Sale::where('store_id', $store_id)->where('product_id', $product->id)->whereBetween('sale_date', [$from->toDateString(), $to->toDateString()])->sum('quantity');
 
-            foreach($all_stores as $store)
-            {
-                $selected_store_ave[$store->name] = Sale::where('store_id', $store->id)->where('product_id', $product->id)->whereBetween('sale_date', [$start, $end])->sum('quantity')/4;
+                $sales_amount = $sale_quantities * $product->unit_price;
 
-                if($store->size == $store_size && $store->area ==$store_area)
-                {
-                    $same_size_sum += $selected_store_ave[$store->name];
-                    $same_size_store ++;
-                }
+                $initial_stock = $product->initialStocks()->where('store_id', $store_id)->sum('quantity');
+                $arrival_sum = $product->arrivals()->where('store_id', $store_id)->sum('quantity');
+                $sales_sum = $product->sales()->where('store_id', $store_id)->sum('quantity');
+                $out_store_quantity = $product->transfers()->where('out_store_id', $store_id)->sum('quantity');
+                $in_store_quantity = $product->transfers()->where('in_store_id', $store_id)->sum('quantity');
 
-                if($store->area == $store_area)
-                {
-                    $same_area_sum += $selected_store_ave[$store->name];
-                    $same_area_store ++;
-                }
-            }
+                $product_stock = $initial_stock + $arrival_sum - $sales_sum - $out_store_quantity + $in_store_quantity;
 
-            if($same_size_store > 0)
-            {
-                $same_size_ave = $same_size_sum / $same_size_store;
-            }
-
-            if($same_area_store > 0)
-            {
-                $same_area_ave = $same_area_sum / $same_area_store;
-            }
-
-            if($request->tab == 'area')
-            {
-                $other_ave = $same_area_ave;
-            }
-            else
-            {
-                $other_ave = $same_size_ave;
-            }
-
-
-            // 差の点数
-            $diff = $sales_ave - $other_ave;
-
-            // 要注意マーク
-            if($sales_ave < $other_ave * 0.5)
-            {
-                $warning = true ;
-            }
-            else
-            {
-                $warning = false;
-            }
-            
-            // 金額
-            $amount = $diff * $product->unit_price;
-
-            //在庫数を入れる 
-            $initial_stock = $product->initialStocks()->where('store_id', $store_id)->sum('quantity');
-            $arrival_sum = $product->arrivals()->where('store_id', $store_id)->sum('quantity');
-            $sales_sum = $product->sales()->where('store_id', $store_id)->sum('quantity');
-            $out_store_quantity = $product->transfers()->where('out_store_id', $store_id)->sum('quantity');
-            $in_store_quantity = $product->transfers()->where('in_store_id', $store_id)->sum('quantity');
-
-            $product_stock = $initial_stock + $arrival_sum - $sales_sum - $out_store_quantity + $in_store_quantity;
-
-
-
-            $row = [
+                $row = [
                     'product' => $product,
-                    'my_ave' => $sales_ave,
-                    'weeks' => $sales_per_week,
-                    'other_ave' => $other_ave,
-                    'diff' => $diff,
-                    'warning' => $warning,
-                    'amount' => $amount,
+                    'sales_quantities' => $sale_quantities,
+                    'sales' => $sales_amount,
                     'stocks' => $product_stock,
-                    ];
-            
-            $rows[] = $row;
-        
+                ];
+
+                $rows[] = $row;
+            }
+            $rows = collect($rows)->sortByDesc('sales');
+        }
+        else
+        {
+            foreach($all_products as $product)
+            {
+                $sales_ave = Sale::where('store_id', $store_id)->where('product_id', $product->id)->whereBetween('sale_date', [$start, $end])->sum('quantity') / 4;
+
+                $sales_per_week = [];
+                $selected_store_ave = [];
+                $same_size_sum = 0;//同規模の合計
+                $same_size_store = 0;//同規模店の店数
+                $same_size_ave = null;
+
+
+                $same_area_store = 0;//同エリアの店の数
+                $same_area_sum = 0;//同エリアの合計
+                $same_area_ave = null;
+                
+
+
+                for($date = $start->copy();$date->lte($end);$date->addWeek())
+                {
+                    $sales_per_week[] = Sale::where('store_id', $store_id)->where('product_id', $product->id)->whereBetween('sale_date', [$date->copy()->toDateString(), $date->copy()->addDays(6)->toDateString()])->sum('quantity'); 
+                    
+                    // $selected_store_ave [] =Sale::where('store_id', $store_id)->where('product_id', $product->id)->whereBetween('sale_date', [$start, $end])->sum('quantity')/4;
+                }
+
+                foreach($all_stores as $store)
+                {
+                    $selected_store_ave[$store->name] = Sale::where('store_id', $store->id)->where('product_id', $product->id)->whereBetween('sale_date', [$start, $end])->sum('quantity')/4;
+
+                    if($store->size == $store_size && $store->area ==$store_area)
+                    {
+                        $same_size_sum += $selected_store_ave[$store->name];
+                        $same_size_store ++;
+                    }
+
+                    if($store->area == $store_area)
+                    {
+                        $same_area_sum += $selected_store_ave[$store->name];
+                        $same_area_store ++;
+                    }
+                }
+
+                if($same_size_store > 0)
+                {
+                    $same_size_ave = $same_size_sum / $same_size_store;
+                }
+
+                if($same_area_store > 0)
+                {
+                    $same_area_ave = $same_area_sum / $same_area_store;
+                }
+
+                if($request->tab == 'area')
+                {
+                    $other_ave = $same_area_ave;
+                }
+                else
+                {
+                    $other_ave = $same_size_ave;
+                }
+
+
+                // 差の点数
+                $diff = $sales_ave - $other_ave;
+
+                // 要注意マーク
+                if($sales_ave < $other_ave * 0.5)
+                {
+                    $warning = true ;
+                }
+                else
+                {
+                    $warning = false;
+                }
+                
+                // 金額
+                $amount = $diff * $product->unit_price;
+
+                //在庫数を入れる 
+                $initial_stock = $product->initialStocks()->where('store_id', $store_id)->sum('quantity');
+                $arrival_sum = $product->arrivals()->where('store_id', $store_id)->sum('quantity');
+                $sales_sum = $product->sales()->where('store_id', $store_id)->sum('quantity');
+                $out_store_quantity = $product->transfers()->where('out_store_id', $store_id)->sum('quantity');
+                $in_store_quantity = $product->transfers()->where('in_store_id', $store_id)->sum('quantity');
+
+                $product_stock = $initial_stock + $arrival_sum - $sales_sum - $out_store_quantity + $in_store_quantity;
+
+
+
+                $row = [
+                        'product' => $product,
+                        'my_ave' => $sales_ave,
+                        'weeks' => $sales_per_week,
+                        'other_ave' => $other_ave,
+                        'diff' => $diff,
+                        'warning' => $warning,
+                        'amount' => $amount,
+                        'stocks' => $product_stock,
+                        ];
+                
+                $rows[] = $row;
+            }
+            $rows = collect($rows)->sortByDesc(function ($row) {return abs($row['diff']);});
         }
 
-        $rows = collect($rows)->sortByDesc(function ($row) {return abs($row['diff']);});
 
         // dd($rows);
 

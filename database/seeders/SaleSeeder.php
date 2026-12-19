@@ -19,7 +19,7 @@ class SaleSeeder extends Seeder
         $all_products = Product::get();
 
         $start = now()->startOfWeek()->subWeeks(6);
-        $end = now()->startOfWeek()->subDay();
+        $end = now()->subDay();
         $ranges =['大型' => [5, 10],'中型' => [1, 7],'小型' => [0, 4],];
 
         for($date = $start->copy(); $date->lte($end); $date->addDay())

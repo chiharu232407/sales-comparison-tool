@@ -5,6 +5,15 @@
 @section('content')
     <h2>売上確認</h2>
 
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+            <a href="{{route('sales.confirm', ['tab' => 'same_size'])}}" class="nav-link @if($tab != 'area') active @endif">同規模店比較</a>
+        </li>
+        <li class="nav-item">
+            <a href="{{route('sales.confirm', ['tab' => 'area'])}}" class="nav-link @if($tab == 'area') active @endif">エリア比較</a>
+        </li>
+    </ul>
+
     <table class="table">
         <thead>
             <tr>
@@ -17,7 +26,13 @@
                 @foreach ($week_labels as $label)
                 <th>推移（{{$label}}</th>
                 @endforeach
-                <th>同規模店の平均</th>
+                <th>
+                    @if($tab != 'area')
+                    同規模店の平均
+                    @else
+                    同エリアの平均
+                    @endif
+                </th>
                 <th>金額</th>
                 <th>在庫数</th>
             </tr>

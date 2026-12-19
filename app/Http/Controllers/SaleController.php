@@ -17,7 +17,7 @@ class SaleController extends Controller
        $this->sale = $sale;
     }
 
-    public function confirm()
+    public function confirm(Request $request)
     {
         $store_id = Auth::user()->store_id; 
         $start = now()->startOfWeek()->subWeek(4);
@@ -46,6 +46,11 @@ class SaleController extends Controller
             $same_size_sum = 0;//同規模の合計
             $same_size_store = 0;//同規模店の店数
             $same_size_ave = null;
+
+
+            $same_area_store = 0;//同エリアの店の数
+            $same_area_sum = 0;//同エリアの合計
+            $same_area_ave = null;
             
 
 
@@ -65,17 +70,39 @@ class SaleController extends Controller
                     $same_size_sum += $selected_store_ave[$store->name];
                     $same_size_store ++;
                 }
-            }
-            if($same_size_store > 0)
-                {
-                    $same_size_ave = $same_size_sum / $same_size_store;
-                }
 
-            // 差の店数
-            $diff = $sales_ave - $same_size_ave;
+                if($store->area == $store_area)
+                {
+                    $same_area_sum += $selected_store_ave[$store->name];
+                    $same_area_store ++;
+                }
+            }
+
+            if($same_size_store > 0)
+            {
+                $same_size_ave = $same_size_sum / $same_size_store;
+            }
+
+            if($same_area_store > 0)
+            {
+                $same_area_ave = $same_area_sum / $same_area_store;
+            }
+
+            if($request->tab == 'area')
+            {
+                $other_ave = $same_area_ave;
+            }
+            else
+            {
+                $other_ave = $same_size_ave;
+            }
+
+
+            // 差の点数
+            $diff = $sales_ave - $other_ave;
 
             // 要注意マーク
-            if($sales_ave < $same_size_ave * 0.5)
+            if($sales_ave < $other_ave * 0.5)
             {
                 $warning = true ;
             }
@@ -97,11 +124,12 @@ class SaleController extends Controller
             $product_stock = $initial_stock + $arrival_sum - $sales_sum - $out_store_quantity + $in_store_quantity;
 
 
+
             $row = [
                     'product' => $product,
                     'my_ave' => $sales_ave,
                     'weeks' => $sales_per_week,
-                    'other_ave' => $same_size_ave,
+                    'other_ave' => $other_ave,
                     'diff' => $diff,
                     'warning' => $warning,
                     'amount' => $amount,
@@ -116,6 +144,6 @@ class SaleController extends Controller
 
         // dd($rows);
 
-        return view('sales.confirm')->with('rows', $rows)->with('week_labels', $week_labels);
+        return view('sales.confirm')->with('rows', $rows)->with('week_labels', $week_labels)->with('tab', $request->tab);
     }
 }

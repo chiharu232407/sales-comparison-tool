@@ -210,6 +210,12 @@ class SaleController extends Controller
 
         $product = Product::where('product_code', $request->product_code)->first();
 
+        // もう一度登録した時のエラー修正は修正画面で行う。
+        if(Sale::where('store_id', Auth::user()->store_id)->where('product_id', $product->id)->where('sale_date', $request->sales_date)->exists())
+        {
+            return back()->withErrors(['sales_date' => 'その日分はもう登録されています'])->withInput();
+        }
+
         Sale::create([
             'store_id' => Auth::user()->store_id,
             'product_id' => $product->id,

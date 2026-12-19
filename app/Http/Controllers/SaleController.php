@@ -194,4 +194,29 @@ class SaleController extends Controller
 
         return view('sales.confirm')->with('rows', $rows)->with('week_labels', $week_labels)->with('tab', $request->tab);
     }
+
+    public function create()
+    {
+        return view('sales.create');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'product_code' => 'required|min:7|max:7|exists:products,product_code',
+            'sales_quantities' => 'required|integer|min:1',
+            'sales_date' => 'required|date'
+        ]);
+
+        $product = Product::where('product_code', $request->product_code)->first();
+
+        Sale::create([
+            'store_id' => Auth::user()->store_id,
+            'product_id' => $product->id,
+            'sale_date' => $request->sales_date,
+            'quantity' => $request->sales_quantities
+        ]);
+
+        return redirect()->route('sales.create');
+    }
 }

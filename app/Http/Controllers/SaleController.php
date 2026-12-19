@@ -24,7 +24,10 @@ class SaleController extends Controller
         $end = now()->startOfWeek()->subDay();
         $store_size = Auth::user()->store->size;
         $store_area = Auth::user()->store->area;
-        $week_labels = [];        
+        $week_labels = [];       
+        $dif = 0; 
+        $warning = null;
+        
         
         $all_products = Product::all();
         $all_stores = Store::where('id', '!=', $store_id)->get();
@@ -43,6 +46,7 @@ class SaleController extends Controller
             $same_size_sum = 0;//同規模の合計
             $same_size_store = 0;//同規模店の店数
             $same_size_ave = null;
+            
 
 
             for($date = $start->copy();$date->lte($end);$date->addWeek())
@@ -67,15 +71,50 @@ class SaleController extends Controller
                     $same_size_ave = $same_size_sum / $same_size_store;
                 }
 
+            // 差の店数
+            $diff = $sales_ave - $same_size_ave;
+
+            // 要注意マーク
+            if($sales_ave < $same_size_ave * 0.5)
+            {
+                $warning = true ;
+            }
+            else
+            {
+                $warning = false;
+            }
+            
+            // 金額
+            $amount = $diff * $product->unit_price;
+
+            //在庫数を入れる 
+            $initial_stock = $product->initialStocks()->where('store_id', $store_id)->sum('quantity');
+            $arrival_sum = $product->arrivals()->where('store_id', $store_id)->sum('quantity');
+            $sales_sum = $product->sales()->where('store_id', $store_id)->sum('quantity');
+            $out_store_quantity = $product->transfers()->where('out_store_id', $store_id)->sum('quantity');
+            $in_store_quantity = $product->transfers()->where('in_store_id', $store_id)->sum('quantity');
+
+            $product_stock = $initial_stock + $arrival_sum - $sales_sum - $out_store_quantity + $in_store_quantity;
+
+
             $row = [
                     'product' => $product,
                     'my_ave' => $sales_ave,
                     'weeks' => $sales_per_week,
-                    'other_ave' => $same_size_ave
+                    'other_ave' => $same_size_ave,
+                    'diff' => $diff,
+                    'warning' => $warning,
+                    'amount' => $amount,
+                    'stocks' => $product_stock,
                     ];
             
             $rows[] = $row;
+        
         }
+
+        $rows = collect($rows)->sortByDesc(function ($row) {return abs($row['diff']);});
+
+        // dd($rows);
 
         return view('sales.confirm')->with('rows', $rows)->with('week_labels', $week_labels);
     }

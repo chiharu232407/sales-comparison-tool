@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Arrival extends Model
 {
 
-   protected $fiiable = ['store_id', 'product_id', 'arrival_date', 'quantity'];
+   protected $fillable = ['store_id', 'product_id', 'arrival_date', 'quantity'];
 
     public function store()
     {

@@ -51,7 +51,7 @@
                         @if ($row['stocks'] <= 0)
                             <td class="text-danger">欠品</td>
                         @else
-                            <td>在庫数: {{ $row['stocks'] }}</td>
+                            <td>({{ $row['stocks'] }})</td>
                         @endif
                     </tr>
                 @endforeach

@@ -20,7 +20,7 @@
                             <p>商品名: {{ $input->name }}</p>
                             <p>金額: {{ $input->unit_price }}</p>
                             @if ($product_stock <= 0)
-                                <p class="text-danger">欠品</p>
+                                <p class="text-danger">商品数:欠品</p>
                             @else
                                 <p>在庫数: {{ $product_stock }}</p>
                             @endif

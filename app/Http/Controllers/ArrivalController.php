@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 use App\Models\Arrival;
 use App\Models\Product;
+use App\Models\Store;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -18,8 +19,11 @@ class ArrivalController extends Controller
     }
     
     public function create()
-    {
-        return view('arrivals.create');
+    {        
+        $store_id = Auth::user()->store_id; 
+        $all_stores = Store::where('id' , '!=', $store_id)->get();
+
+        return view('arrivals.create')->with('all_stores', $all_stores);
     }
 
     public function store(Request $request)

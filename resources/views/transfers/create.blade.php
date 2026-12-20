@@ -1,3 +1,8 @@
+@extends('layouts.app')
+
+@section('title', '移動の登録')
+
+@section('content')
 <div class="container" style="max-width: 600px;">
     <h2 class="mb-4">移動の登録</h2>
 
@@ -45,3 +50,4 @@
         <a href="{{ route('insert') }}" class="btn btn-outline-secondary">戻る</a>
     </form>
 </div>
+@endsection

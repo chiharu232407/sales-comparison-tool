@@ -64,19 +64,13 @@ class SaleController extends Controller
 
                 $sales_amount = $sale_quantities * $product->unit_price;
 
-                $initial_stock = $product->initialStocks()->where('store_id', $store_id)->sum('quantity');
-                $arrival_sum = $product->arrivals()->where('store_id', $store_id)->sum('quantity');
-                $sales_sum = $product->sales()->where('store_id', $store_id)->sum('quantity');
-                $out_store_quantity = $product->transfers()->where('out_store_id', $store_id)->sum('quantity');
-                $in_store_quantity = $product->transfers()->where('in_store_id', $store_id)->sum('quantity');
-
-                $product_stock = $initial_stock + $arrival_sum - $sales_sum - $out_store_quantity + $in_store_quantity;
+                $stock = $product->stock($store_id);
 
                 $row = [
                     'product' => $product,
                     'sales_quantities' => $sale_quantities,
                     'sales' => $sales_amount,
-                    'stocks' => $product_stock,
+                    'stocks' => $stock,
                 ];
 
                 $rows[] = $row;
@@ -163,15 +157,7 @@ class SaleController extends Controller
                 $amount = $diff * $product->unit_price;
 
                 //在庫数を入れる 
-                $initial_stock = $product->initialStocks()->where('store_id', $store_id)->sum('quantity');
-                $arrival_sum = $product->arrivals()->where('store_id', $store_id)->sum('quantity');
-                $sales_sum = $product->sales()->where('store_id', $store_id)->sum('quantity');
-                $out_store_quantity = $product->transfers()->where('out_store_id', $store_id)->sum('quantity');
-                $in_store_quantity = $product->transfers()->where('in_store_id', $store_id)->sum('quantity');
-
-                $product_stock = $initial_stock + $arrival_sum - $sales_sum - $out_store_quantity + $in_store_quantity;
-
-
+                $stock = $product->stock($store_id);
 
                 $row = [
                         'product' => $product,
@@ -181,7 +167,7 @@ class SaleController extends Controller
                         'diff' => $diff,
                         'warning' => $warning,
                         'amount' => $amount,
-                        'stocks' => $product_stock,
+                        'stocks' => $stock,
                         ];
                 
                 $rows[] = $row;

@@ -37,13 +37,7 @@ class ProductController extends Controller
             // 在庫数を表示する
             $store_id = Auth::user()->store_id;
 
-            $initial_stock = $input->initialStocks()->where('store_id', $store_id)->sum('quantity');
-            $arrival_sum = $input->arrivals()->where('store_id', $store_id)->sum('quantity');
-            $sales_sum = $input->sales()->where('store_id', $store_id)->sum('quantity');
-            $out_store_quantity = $input->transfers()->where('out_store_id', $store_id)->sum('quantity');
-            $in_store_quantity = $input->transfers()->where('in_store_id', $store_id)->sum('quantity');
-
-            $product_stock = $initial_stock + $arrival_sum - $sales_sum - $out_store_quantity + $in_store_quantity;
+            $product_stock = $input->stock($store_id);
 
             // 直近４週の平均週販を出す
             $start = now()->startOfWeek()->subWeek(4);

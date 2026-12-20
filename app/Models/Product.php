@@ -28,4 +28,15 @@ class Product extends Model
     {
         return $this->hasMany(Transfer::class);
     }
+
+    public function stock($store_id)
+    {
+        $initial_stock = $this->initialStocks()->where('store_id', $store_id)->sum('quantity');
+        $arrival_sum = $this->arrivals()->where('store_id', $store_id)->sum('quantity');
+        $sales_sum = $this->sales()->where('store_id', $store_id)->sum('quantity');
+        $out_store_quantity = $this->transfers()->where('out_store_id', $store_id)->sum('quantity');
+        $in_store_quantity = $this->transfers()->where('in_store_id', $store_id)->sum('quantity');
+
+       return $initial_stock + $arrival_sum - $sales_sum - $out_store_quantity + $in_store_quantity;
+    }
 }

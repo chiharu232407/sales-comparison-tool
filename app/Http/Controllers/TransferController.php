@@ -28,6 +28,10 @@ class TransferController extends Controller
         ]);
 
         $product = Product::where('product_code', $request->product_code)->first();
+        if($request->quantity > $product->stock(Auth::user()->store_id))
+        {
+            return back()->withErrors(['quantity' => '在庫が足りません'])->withInput();
+        }
 
         // もう一度登録した時のエラー修正は修正画面で行う。
         if(Transfer::where('out_store_id', Auth::user()->store_id)->where('product_id', $product->id)->where('transfer_date', $request->transfer_date)->where('in_store_id', $request->transfer_store)->exists())

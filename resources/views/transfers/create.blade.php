@@ -1,34 +1,47 @@
-@extends('layouts.app')
+<div class="container" style="max-width: 600px;">
+    <h2 class="mb-4">移動の登録</h2>
 
-@section('title', 'Serch Products')
-
-@section('content')
-    <form action="{{route('transfers.store')}}" method="post">
+    <form action="{{ route('transfers.store') }}" method="post">
         @csrf
 
-    <label for="product_code">商品CD</label>
-    <input type="text" name="product_code" value="{{old('product_code')}}">
+        <div class="mb-3">
+            <label for="product_code" class="form-label">商品CD</label>
+            <input type="text" name="product_code" id="product_code" class="form-control" value="{{ old('product_code') }}">
+            @error('product_code')
+                <div class="text-danger small">{{ $message }}</div>
+            @enderror
+        </div>
 
-    <label for="quantity">移動数量</label>
-    <input type="number" name="quantity" value="{{old('quantity')}}">
+        <div class="mb-3">
+            <label for="quantity" class="form-label">移動数量</label>
+            <input type="number" name="quantity" id="quantity" class="form-control" value="{{ old('quantity') }}">
+            @error('quantity')
+                <div class="text-danger small">{{ $message }}</div>
+            @enderror
+        </div>
 
-    <label for="transfer_date">移動登録日</label>
-    <input type="date" name="transfer_date" value="{{old('transfer_date')}}">
+        <div class="mb-3">
+            <label for="transfer_date" class="form-label">移動日</label>
+            <input type="date" name="transfer_date" id="transfer_date" class="form-control" value="{{ old('transfer_date') }}">
+            @error('transfer_date')
+                <div class="text-danger small">{{ $message }}</div>
+            @enderror
+        </div>
 
-    <label for="transfer_store">移動先店舗</label>
-    <select name="transfer_store" id="transfer_store">
-        <option value="" hidden>店舗を選んでください</option>
-        @foreach ($all_stores as $store)
-        <option value="{{$store->id}}">{{$store->name}}</option>
-        @endforeach
-    </select>
+        <div class="mb-3">
+            <label for="transfer_store" class="form-label">移動先店舗</label>
+            <select name="transfer_store" id="transfer_store" class="form-select">
+                <option value="" hidden>店舗を選んでください</option>
+                @foreach ($all_stores as $store)
+                    <option value="{{ $store->id }}" @if (old('transfer_store') == $store->id) selected @endif>{{ $store->name }}</option>
+                @endforeach
+            </select>
+            @error('transfer_store')
+                <div class="text-danger small">{{ $message }}</div>
+            @enderror
+        </div>
 
-    <button type="submit">登録</button>
+        <button type="submit" class="btn btn-primary">登録</button>
+        <a href="{{ route('insert') }}" class="btn btn-outline-secondary">戻る</a>
     </form>
-    @error('transfer_date')
-        <div class="text-danger">{{$message}}</div>        
-    @enderror
-    @error('transfer_store')
-        <div class="text-danger">{{$message}}</div>        
-    @enderror
-@endsection
+</div>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Serch Products')
+@section('title', '各種登録')
     
 @section('content')
     <h2>各種登録</h2>

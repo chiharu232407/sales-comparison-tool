@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Serch Products')
+@section('title', '商品検索')
 
 @section('content')
     <h2>商品検索</h2>
@@ -10,7 +10,7 @@
             <div class="col">
                 <form action="{{ route('products.search') }}" method="GET">
                     <label for="product_code">商品CD</label>
-                    <input type="text" name="product_code" id="" placeholder="12345678">
+                    <input type="text" name="product_code" id="" placeholder="1234567">
                     <button type="submit">検索</button>
                 </form>
                 @if ($input)
@@ -18,7 +18,7 @@
                         <div class="card-body">
                             <p>商品CD: {{ $input->product_code }}</p>
                             <p>商品名: {{ $input->name }}</p>
-                            <p>金額: {{ $input->unit_price }}</p>
+                            <p>金額: {{ number_format($input->unit_price)}}</p>
                             @if ($product_stock <= 0)
                                 <p class="text-danger">商品数:欠品</p>
                             @else

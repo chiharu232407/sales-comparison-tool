@@ -11,7 +11,7 @@
 
         <div class="mb-3">
             <label for="product_code" class="form-label">商品CD</label>
-            <input type="text" name="product_code" id="product_code" class="form-control" value="{{ old('product_code') }}">
+            <input type="text" name="product_code" id="product_code" class="form-control" value="{{ old('product_code') }}" placeholder="1234567">
             @error('product_code')
                 <div class="text-danger small">{{ $message }}</div>
             @enderror

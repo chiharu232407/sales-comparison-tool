@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Serch Products')
+@section('title', '売上確認')
 
 @section('content')
     <h2>売上確認</h2>
@@ -45,7 +45,7 @@
                     <tr>
                         <td>{{ $row['product']->product_code }}</td>
                         <td>{{ $row['product']->name }}</td>
-                        <td>{{ $row['product']->unit_price }}</td>
+                        <td>{{ number_format($row['product']->unit_price)}}</td>
                         <td>{{ $row['sales_quantities'] }}</td>
                         <td>{{ number_format($row['sales']) }}</td>
                         @if ($row['stocks'] <= 0)
@@ -66,7 +66,7 @@
                     <th>単価</th>
                     <th>自店の平均</th>
                     @foreach ($week_labels as $label)
-                        <th>推移（{{ $label }}</th>
+                        <th>{{ $label }}週</th>
                     @endforeach
                     <th>
                         @if ($tab != 'area')
@@ -90,7 +90,7 @@
                         </td>
                         <td>{{ $row['product']->product_code }}</td>
                         <td>{{ $row['product']->name }}</td>
-                        <td>{{ $row['product']->unit_price }}</td>
+                        <td>{{ number_format($row['product']->unit_price)}}</td>
                         <td>{{ number_format($row['my_ave'], 1) }}</td>
                         @foreach ($row['weeks'] as $quantity)
                             <td>{{ $quantity }}</td>

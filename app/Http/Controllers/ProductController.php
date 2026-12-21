@@ -27,6 +27,7 @@ class ProductController extends Controller
         $selected_store_ave = null;
         $same_size_ave = null;
         $week_labels = null;
+        $all_products = Product::all();
 
         if($request->product_code)
         {
@@ -93,7 +94,7 @@ class ProductController extends Controller
                
            }            
         }
-        return view('products.search')->with('request', $request)->with('input', $input)->with('product_stock', $product_stock)->with('sales_ave', $sales_ave)->with('sales_per_week', $sales_per_week)->with('selected_sales_per_week', $selected_sales_per_week)->with('selected_store_ave', $selected_store_ave)->with('same_size_ave', $same_size_ave)->with('week_labels', $week_labels);
+        return view('products.search')->with('request', $request)->with('input', $input)->with('product_stock', $product_stock)->with('sales_ave', $sales_ave)->with('sales_per_week', $sales_per_week)->with('selected_sales_per_week', $selected_sales_per_week)->with('selected_store_ave', $selected_store_ave)->with('same_size_ave', $same_size_ave)->with('week_labels', $week_labels)->with('all_products', $all_products);
     }
 
 

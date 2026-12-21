@@ -16,15 +16,15 @@
                 @if ($input)
                     <div class="card">
                         <div class="card-body">
-                            <p>商品CD: {{ $input->product_code }}</p>
+                            <p>商品CD:{{ $input->product_code }}</p>
                             <p>商品名: {{ $input->name }}</p>
-                            <p>金額: {{ number_format($input->unit_price)}}</p>
+                            <p>金額: {{ number_format($input->unit_price) }}</p>
                             @if ($product_stock <= 0)
                                 <p class="text-danger">商品数:欠品</p>
                             @else
                                 <p>在庫数: {{ $product_stock }}</p>
                             @endif
-                            
+
                             <table class="table">
                                 <thead>
                                     <tr>
@@ -70,6 +70,27 @@
                     <div>この商品はありません</div>
                 @else
                 @endif
+                <h4 class="mt-5">商品一覧</h4>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>商品CD</th>
+                            <th>商品名</th>
+                            <th>単価</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($all_products as $product)
+                            <tr>
+                                <td><a
+                                        href="{{ route('products.search', ['product_code' => $product->product_code]) }}">{{ $product->product_code }}</a>
+                                </td>
+                                <td>{{ $product->name }}</td>
+                                <td>{{ number_format($product->unit_price) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

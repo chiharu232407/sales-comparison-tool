@@ -1,59 +1,47 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 売上比較ツール
+売上比較ツールは、複数の店舗を持つ小売チェーンの店舗社員が、自店だけ売れている商品と、自店だけ売れていない商品を、1回のログインで一覧にして見られるWebアプリです。
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 作った理由
+以前家具・インテリアの小売チェーンで新入社員として働いていた際、他店と売上を比較し、報告をしなければなりませんでした。他店の売上を見るには、サイトをログインし直したり、Excelに書き出して印刷したりする必要があり週1回で30分ほど時間がかかりました。また、印刷した資料は社外秘の情報も含まれており売場への放置による情報漏洩の危険もありました。特に「自店だけ売れていない商品」を探すのに苦労しました。
 
-## About Laravel
+あるとき、自店の寝具の一部が他店より売れていないことに偶然気づき、売場の配置を変えました。その結果、週の販売数が1点から6点に増え、売上は週に約6万円増えました。この改善はエリアの他店にも広がりました。
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+自分が苦労した「他店と比べる分析」を、誰でも短い時間でできる仕組みにしたかったためこのツールを作成しました。
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## お試し用アカウント
+- メールアドレス：store4_1@example.com
+- パスワード：password
+（小樽店でログインすると、比較の差が分かりやすいデータになっています）
 
-## Learning Laravel
+## 主な機能
+- **売上確認**：同規模店・同じエリアの店の平均と比べ、全商品について自店の直近4週の推移、差の点数、要注意マーク、金額、在庫数も表示し一目で比較できる。また、昨日、先週、今月の売上についても調べることができる。
+- **商品検索**：商品CDで1つの商品を探し、在庫数、自店の4週の週販、他店9店の週販、同規模店の平均を見る。下に全商品の一覧があり、商品CDを押すとその商品で検索できる
+- **販売・入荷・移動の登録**：日ごとの販売数、入荷数、他店への移動を登録する。
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 使った技術
+- PHP / Laravel 12
+- MySQL
+- Bootstrap
+- （デプロイ後に AWS を追記）
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 工夫した点
+- **売上への影響度が高い順に並べた** : 自店の平均から他店の平均を引いた「差」を、絶対値の大きい順に並べています。自店だけ売れている商品（プラス）と、自店だけ売れていない商品（マイナス）が、どちらも一覧の上に集まります。
 
-## Laravel Sponsors
+- **差を金額でも見せた** : マイナスの金額は「同規模店なみに売れていれば、週にこれだけ多く売れた」という機会損失の目安です。プラスの金額は、自店の売り方をほかの店に広げるヒントになります。前職で寝具売場の改善をエリアに広げた経験とつながっています。
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- **在庫は保存せず、毎回計算する** :「初期在庫＋入荷−販売−移動で出した数＋移動で受け取った数」で計算しています。これまで3か所に書いていた約25行の在庫の計算を、Product モデルの1つのメソッドにまとめました。計算を直すときは1か所だけ直せばよくなりました。
 
-### Premium Partners
+- **初期ユーザーへの配慮** : 面接官やはじめて使う人に向けた工夫としてログイン画面にお試し用アカウントを表示し、商品検索の下に全商品の一覧を置きました。商品CDを知らなくても、クリックだけで検索できます。
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## テーブル設計
+| グループ | テーブル | 中身 |
+| --- | --- | --- |
+| 台帳 | stores | 店舗名・エリア・規模（大型・中型・小型） |
+| 台帳 | users | ログインする社員。どの店の人か（store_id）を持つ |
+| 台帳 | products | 商品CD（7桁）・商品名・単価 |
+| 台帳 | initial_stocks | 店ごと・商品ごとの初期在庫 |
+| 日々の記録 | sales | 日ごとの販売数 |
+| 日々の記録 | arrivals | 日ごとの入荷数 |
+| 日々の記録 | transfers | 他店への移動（出した店・受け取った店・数） |
